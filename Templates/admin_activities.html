@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Activities</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+
+</head>
+
+<body>
+
+{% include 'components/header.html' %}
+{% include 'components/sidebar.html' %}
+
+<div class="container">
+
+    <h2 class="page-title">All Activities</h2>
+
+    <div class="table-card">
+        <table>
+            <tr>
+                <th>DSR</th>
+                <th>Type</th>
+                <th>Account</th>
+                <th>Name</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for a in activities %}
+            <tr>
+                <td>{{ a.dsr_name }}</td>
+                <td>{{ a.activity_type }}</td>
+                <td>{{ a.account_number }}</td>
+                <td>{{ a.name_abbreviation }}</td>
+                <td>{{ a.activity_date }}</td>
+
+                <td class="status-{{ a.status }}">
+                    {{ a.status|capitalize }}
+                </td>
+
+                <td>
+                    {% if a.status == "pending" %}
+                        <a href="/admin/approve/{{ a.activity_id }}">
+                            <button class="btn-small">Approve</button>
+                        </a>
+                        <a href="/admin/reject/{{ a.activity_id }}">
+                            <button class="btn-small">Reject</button>
+                        </a>
+                    {% else %}
+                        <span class="muted">No action</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+{% include 'components/footer.html' %}
+<!-- ✅ JS -->
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.style.left = sidebar.style.left === "0px" ? "-250px" : "0px";
+}
+</script>
+</body>
+</html>

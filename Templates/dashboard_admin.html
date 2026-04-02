@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+
+<body>
+
+{% include 'components/header.html' %}
+{% include 'components/sidebar.html' %}
+
+<div class="container">
+
+    <h2 class="page-title">Admin Dashboard</h2>
+
+    <!-- ================= MAIN STATS ================= -->
+    <div class="cards">
+        <div class="card">
+            <h3>Total Users</h3>
+            <p>{{ total_users }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Activities</h3>
+            <p>{{ total_activities }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending</h3>
+            <p>{{ pending }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Approved</h3>
+            <p>{{ approved }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Rejected</h3>
+            <p>{{ rejected }}</p>
+        </div>
+    </div>
+
+    <!-- ================= APPROVED BREAKDOWN ================= -->
+    <h3 class="section-title">Approved Breakdown</h3>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Accounts Approved</h3>
+            <p>{{ breakdown["account_opening"] }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Paybills Approved</h3>
+            <p>{{ breakdown["paybill_opened"] }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Reactivations Approved</h3>
+            <p>{{ breakdown["account_reactivation"] }}</p>
+        </div>
+    </div>
+
+    <!-- ================= ACTION ================= -->
+    <div class="action-bar">
+        <button class="btn-primary" onclick="openModal()">+ Create DSR</button>
+    </div>
+
+    <!-- ================= RECENT USERS ================= -->
+    <div class="table-card">
+        <h3>Recent Users</h3>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+            </tr>
+
+            {% for u in users %}
+            <tr>
+                <td>{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.role }}</td>
+                <td class="{{ 'status-active' if u.is_active else 'status-inactive' }}">
+                    {{ "Active" if u.is_active else "Inactive" }}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="view-all">
+            <a href="/admin/users">
+                <button class="btn-secondary">View All Users</button>
+            </a>
+        </div>
+    </div>
+
+    <!-- ================= RECENT ACTIVITIES ================= -->
+    <div class="table-card">
+        <h3>Recent Activities</h3>
+
+        <table>
+            <tr>
+                <th>DSR</th>
+                <th>Type</th>
+                <th>Account</th>
+                <th>Status</th>
+            </tr>
+
+            {% for a in activities %}
+            <tr>
+                <td>{{ a.dsr_name }}</td>
+                <td>{{ a.activity_type }}</td>
+                <td>{{ a.account_number }}</td>
+                <td class="status-{{ a.status }}">
+                    {{ a.status|capitalize }}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="view-all">
+            <a href="/admin/activities">
+                <button class="btn-secondary">View All Activities</button>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= MODAL ================= -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <h3>Create DSR</h3>
+
+        <form method="POST" action="/admin/create-dsr">
+            <input type="text" name="name" placeholder="Full Name" required>
+            <input type="email" name="email" placeholder="Email" required>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn-primary">Create</button>
+                <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'components/footer.html' %}
+
+<script>
+function openModal() {
+    document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.style.left = sidebar.style.left === "0px" ? "-250px" : "0px";
+}
+</script>
+
+</body>
+</html>

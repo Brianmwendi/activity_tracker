@@ -1,0 +1,26 @@
+<header class="header">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='logo.webp') }}" class="logo">
+    </div>
+
+    <!-- Desktop Menu -->
+    <nav class="nav-desktop">
+       
+    {% if session.role == "admin" %}
+        <a href="/admin/dashboard">Admin Panel</a>
+        <a href="/admin/users">Users</a>
+        <a href="/admin/activities">Activities</a>
+    {% endif %}
+    {% if session.role == "dsr" %}
+    <a href="/dsr/dashboard">Dashboard</a>
+        <a href="/dsr/activities">Activities</a>
+
+    {% endif %}
+
+
+        <a href="/logout" class="logout-link">Logout</a>
+    </nav>
+
+    <!-- Mobile Menu Button -->
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+</header>

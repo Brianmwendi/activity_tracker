@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Activity Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- HEADER CARD -->
+        <div class="card">
+            <h2>Welcome, {{ user }}!</h2>
+            <p>Your role: {{ role }}</p>
+        </div>
+
+        <!-- ================= DSR SECTION ================= -->
+        {% if role == "dsr" %}
+        <div class="card">
+            <a href="/add-activity">
+                <button>Add Activity</button>
+            </a>
+
+            <h3>Your Activities</h3>
+            <table>
+                <tr>
+                    <th>Type</th>
+                    <th>Account</th>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+
+                {% if activities %}
+                    {% for act in activities %}
+                    <tr>
+                        <td>{{ act.activity_type }}</td>
+                        <td>{{ act.account_number }}</td>
+                        <td>{{ act.name_abbreviation }}</td>
+                        <td>{{ act.activity_date }}</td>
+                        <td class="status-{{ act.status }}">
+                            {{ act.status }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5">No activities submitted yet</td>
+                    </tr>
+                {% endif %}
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- ================= ADMIN SECTION ================= -->
+        {% if role == "admin" %}
+
+        <!-- CREATE DSR -->
+        <div class="card">
+            <a href="/admin/create-dsr">
+                <button>Create DSR</button>
+            </a>
+        </div>
+
+        <!-- USERS -->
+        <div class="card">
+            <h3>All Users</h3>
+            <table>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.role }}</td>
+                    <td class="{{ 'status-approved' if u.is_active else 'status-rejected' }}">
+                        {{ "Active" if u.is_active else "Inactive" }}
+                    </td>
+                    <td>
+                        <a href="/admin/reset-password/{{ u.user_id }}">
+                            <button>Reset</button>
+                        </a>
+
+                        <a href="/admin/toggle-user/{{ u.user_id }}">
+                            <button>
+                                {{ "Deactivate" if u.is_active else "Activate" }}
+                            </button>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- ACTIVITIES -->
+        <div class="card">
+            <h3>All Activities</h3>
+            <table>
+                <tr>
+                    <th>DSR</th>
+                    <th>Type</th>
+                    <th>Account</th>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+                {% if activities %}
+                    {% for a in activities %}
+                    <tr>
+                        <td>{{ a.dsr_name }}</td>
+                        <td>{{ a.activity_type }}</td>
+                        <td>{{ a.account_number }}</td>
+                        <td>{{ a.name_abbreviation }}</td>
+                        <td>{{ a.activity_date }}</td>
+                        <td class="status-{{ a.status }}">
+                            {{ a.status }}
+                        </td>
+                        <td>
+                            {% if a.status == "pending" %}
+                                <a href="/admin/approve/{{ a.activity_id }}">
+                                    <button>Approve</button>
+                                </a>
+                                <a href="/admin/reject/{{ a.activity_id }}">
+                                    <button>Reject</button>
+                                </a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7">No activities available</td>
+                    </tr>
+                {% endif %}
+            </table>
+        </div>
+
+        {% endif %}
+
+        <!-- LOGOUT -->
+        <div class="card">
+            <a href="/logout">
+                <button class="logout">Logout</button>
+            </a>
+        </div>
+
+    </div>
+</body>
+</html>

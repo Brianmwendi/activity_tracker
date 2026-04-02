@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DSR Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+
+<body>
+
+<!-- ✅ COMPONENTS -->
+{% include 'components/header.html' %}
+{% include 'components/sidebar.html' %}
+
+<div class="container">
+
+    <h2 class="page-title">Welcome, {{ user }}</h2>
+
+    <!-- ================= ACTION BAR ================= -->
+    <div class="action-bar">
+<button class="btn-primary" onclick="openActivityModal()">+ Add Activity</button>
+        </a>
+    </div>
+
+    <!-- ================= MAIN STATS ================= -->
+    <div class="cards">
+        <div class="card">
+            <h3>Total Activities</h3>
+            <p>{{ total_activities }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Approved</h3>
+            <p>{{ approved }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending</h3>
+            <p>{{ pending }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Rejected</h3>
+            <p>{{ rejected }}</p>
+        </div>
+    </div>
+
+    <!-- ================= BREAKDOWN ================= -->
+    <h3 class="section-title">Your Performance</h3>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Accounts Opened</h3>
+            <p>{{ account_opened }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Paybills Opened</h3>
+            <p>{{ paybill_opened }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Reactivations</h3>
+            <p>{{ reactivations }}</p>
+        </div>
+    </div>
+<!-- ================= ADD ACTIVITY MODAL ================= -->
+<div id="activityModal" class="modal">
+    <div class="modal-content">
+        <h3>Add Activity</h3>
+
+        <form method="POST" action="/add-activity">
+            <select name="activity_type" required>
+                <option value="">Select Activity Type</option>
+                <option value="account_opening">Account Opening</option>
+                <option value="paybill_opened">Paybill Opened</option>
+                <option value="reactivation">Account Reactivation</option>
+            </select>
+
+            <input type="text" name="account_number" placeholder="Account Number" required>
+            <input type="text" name="name_abbr" placeholder="Name Abbreviation" required>
+            <input type="date" name="activity_date" required>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn-primary">Submit</button>
+                <button type="button" class="btn-secondary" onclick="closeActivityModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+    <!-- ================= RECENT ACTIVITIES ================= -->
+    <div class="table-card">
+        <h3>Recent Activities</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Account Number</th>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% if activities %}
+                    {% for act in activities %}
+                    <tr>
+                        <td>{{ act.activity_type }}</td>
+                        <td>{{ act.account_number }}</td>
+                        <td>{{ act.name_abbreviation }}</td>
+                        <td>{{ act.activity_date }}</td>
+
+                        <td class="status-{{ act.status }}">
+                            {{ act.status|capitalize }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5">No activities submitted yet</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- Optional: View All -->
+        <div class="view-all">
+            <a href="/dsr/activities">
+                <button class="btn-secondary">View All Activities</button>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<!-- ✅ FOOTER -->
+{% include 'components/footer.html' %}
+
+<script>
+function openActivityModal() {
+    document.getElementById("activityModal").style.display = "flex";
+}
+
+function closeActivityModal() {
+    document.getElementById("activityModal").style.display = "none";
+}
+
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.style.left = sidebar.style.left === "0px" ? "-250px" : "0px";
+}
+</script>
+
+</body>
+</html>

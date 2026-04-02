@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Users</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+
+    <style>
+        /* Make table scrollable on small screens */
+        .table-card {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px; /* ensures horizontal scroll on mobile */
+        }
+
+        table th, table td {
+            padding: 0.6rem;
+            border: 1px solid #ccc;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        table th {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Buttons smaller on mobile */
+        @media (max-width: 768px) {
+            table th, table td {
+                padding: 0.4rem;
+                font-size: 0.8rem;
+            }
+
+            .btn-small {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+            }
+
+            .container {
+                padding: 0.5rem;
+            }
+
+            .page-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include 'components/header.html' %}
+{% include 'components/sidebar.html' %}
+
+<div class="container">
+
+    <h2 class="page-title">All Users</h2>
+
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.role }}</td>
+                    <td class="{{ 'status-active' if u.is_active else 'status-inactive' }}">
+                        {{ "Active" if u.is_active else "Inactive" }}
+                    </td>
+                    <td>
+                        <a href="/admin/reset-password/{{ u.user_id }}">
+                            <button class="btn-small">Reset</button>
+                        </a>
+                        <a href="/admin/toggle-user/{{ u.user_id }}">
+                            <button class="btn-small">
+                                {{ "Deactivate" if u.is_active else "Activate" }}
+                            </button>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% include 'components/footer.html' %}
+<!-- ✅ JS -->
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.style.left = sidebar.style.left === "0px" ? "-250px" : "0px";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+/* ================= HEADER ================= */
+.header {
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 25px;
+}
+
+/* LEFT SIDE (LOGO ONLY) */
+.header-left {
+    display: flex;
+    align-items: center;
+}
+
+/* LOGO */
+.logo {
+    height: 180px;          /* bigger on desktop */
+    width: auto;
+    object-fit: contain;
+}
+
+/* DESKTOP NAV */
+.nav-desktop {
+    display: flex;
+    gap: 25px;
+}
+
+.nav-desktop a {
+    color: var(--primary);   /* instead of white */
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.nav-desktop a:hover {
+    color: var(--primary-light);
+}
+
+.nav-desktop a {
+    color: var(--primary);   /* instead of white */
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.nav-desktop a:hover {
+    color: var(--primary-light);
+    text-decoration: underline;
+}
+
+/* MOBILE MENU BUTTON */
+.menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 26px;
+    color: var(--primary);
+    cursor: pointer;
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 768px) {
+
+    .header {
+        padding: 10px 15px;
+    }
+
+    /* Logo becomes dominant */
+    .logo {
+        height: 200px;
+    }
+
+    /* Hide desktop nav */
+    .nav-desktop {
+        display: none;
+    }
+
+    /* Show menu button */
+    .menu-btn {
+        display: block;
+    }
+
+    /* Center logo nicely */
+    .header-left {
+        flex: 1;
+        justify-content: center;
+    }
+}

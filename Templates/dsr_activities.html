@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Activities</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='footer.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+
+    <style>
+        /* ================= FILTER BAR ================= */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        .filter-bar input[type="text"],
+        .filter-bar select,
+        .filter-bar input[type="date"] {
+            padding: 0.4rem 0.6rem;
+            font-size: 0.85rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .filter-bar button {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .filter-bar button.btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+        }
+
+        .filter-bar button.btn-secondary {
+            background: var(--accent);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* Reduce icon sizes if using font-icons */
+        .filter-bar button i {
+            font-size: 0.9rem;
+        }
+
+        /* Table responsiveness */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th, table td {
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #ccc;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        table th {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Status colors */
+        .status-approved { color: green; font-weight: bold; }
+        .status-pending { color: orange; font-weight: bold; }
+        .status-rejected { color: red; font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include 'components/header.html' %}
+{% include 'components/sidebar.html' %}
+
+<div class="container">
+    <h2 class="page-title">My Activities</h2>
+
+    <div class="table-card">
+
+        <!-- FILTER AND ACTIONS -->
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Search activities...">
+            <select id="statusFilter">
+                <option value="">All Status</option>
+                <option value="approved">Approved</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+            </select>
+            <input type="date" id="dateFilter">
+
+            <button class="btn-secondary" onclick="resetFilters()">Reset</button>
+            <button class="btn-primary" onclick="downloadPDF()">Download PDF</button>
+            <button class="btn-primary" onclick="printTable()">Print</button>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-wrapper">
+            <table id="activitiesTable">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Account</th>
+                        <th>Name</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if activities %}
+                        {% for act in activities %}
+                        <tr>
+                            <td>{{ act.activity_type }}</td>
+                            <td>{{ act.account_number }}</td>
+                            <td>{{ act.name_abbreviation }}</td>
+                            <td>{{ act.activity_date }}</td>
+                            <td class="status-{{ act.status }}">
+                                {{ act.status|capitalize }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="5">No activities found</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+{% include 'components/footer.html' %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+// ================= SIDEBAR =================
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.classList.toggle("show");
+}
+
+// ================= FILTER =================
+function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('dateFilter').value = '';
+}
+
+// ================= PRINT =================
+function printTable() {
+    if (!confirm("Do you want to print your activities?")) return;
+    const table = document.getElementById("activitiesTable");
+    const printWindow = window.open('', '', 'height=600,width=800');
+    printWindow.document.write('<html><head><title>My Activities</title>');
+    printWindow.document.write('<style>table{border-collapse: collapse;width:100%;} th,td{border:1px solid #ccc;padding:6px;text-align:left;} th{background:#2a5db0;color:#fff;} .status-approved{color:green;font-weight:bold;} .status-pending{color:orange;font-weight:bold;} .status-rejected{color:red;font-weight:bold;}</style>');
+    printWindow.document.write('</head><body >');
+    printWindow.document.write(table.outerHTML);
+    printWindow.document.write('</body></html>');
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+}
+
+// ================= PDF =================
+function downloadPDF() {
+    const element = document.querySelector(".table-card");
+    if (!confirm("Do you want to download a copy of your activities as PDF?")) return;
+
+    html2pdf().set({
+        margin: 0.5,
+        filename: 'my_activities.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: true },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    }).from(element).save()
+      .then(() => alert("Your PDF has been downloaded successfully!"))
+      .catch(err => alert("PDF generation failed."));
+}
+</script>
+
+</body>
+</html>
